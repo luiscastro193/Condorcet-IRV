@@ -92,25 +92,20 @@ export async function condorcetIrvWinner(matrix, ballots, seed) {
 	return winner;
 }
 
-export function stringToBallots(input) {
-	return input.trim().split(/\s+^\s*/m).map(ballot => 
-		ballot.split(/[^0-9]+/).map(rank => Number(rank))
-	);
-}
-
 export function notationToBallots(input) {
 	return input.trim().split(/\s+^\s*/m).map(ballot => {
-		let sequence = ballot.split(/[^0-9ge]+/);
+		if (!/^\d+(\s*[ge]\s*\d+)*$/.test(ballot))
+			throw "Invalid format";
+		
+		let sequence = ballot.match(/\d+|[ge]/g);
 		let ranks = Array(Math.ceil(sequence.length / 2)).fill(NaN);
 		let nextRank = 1;
 		
 		for (let item of sequence) {
 			if (item == 'g')
 				nextRank++;
-			else if (/^[0-9]+$/.test(item))
-				ranks[Number(item) - 1] = nextRank;
 			else if (item != 'e')
-				throw "Invalid format";
+				ranks[Number(item) - 1] = nextRank;
 		}
 		
 		return ranks;
