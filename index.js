@@ -127,14 +127,14 @@ ballotButton.onclick = async function() {
 	
 	ballotButton.disabled = true;
 	const sort = await sortPromise;
-	let result = await sort(shuffle(Array.from({length: candidates.length}, (x, i) => i + 1)), askPreference);
+	let groups = await sort(shuffle(Array.from({length: candidates.length}, (x, i) => i + 1)), askPreference);
 	ballotButton.disabled = false;
 	let lastChar = ballotsInput.value.slice(-1);
 	
 	if (lastChar && lastChar != '\n')
 		ballotsInput.value += '\n';
 	
-	ballotsInput.value += result.join(' ');
+	ballotsInput.value += groups.map(group => group.join(' e ')).join(' g ');
 	resetWinner();
 	updateBallotList();
 }
